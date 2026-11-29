@@ -46,5 +46,8 @@ jobs:
           target: google_apis
           arch: x86_64
           script: |
+            adb shell cmd overlay enable-exclusive --category com.android.internal.systemui.navbar.threebutton
+            adb shell cmd overlay enable-exclusive --category com.android.internal.display.cutout.emulation.tall
             gradle -p android :app:connectedDebugAndroidTest --no-daemon || { adb logcat -d -s PlayStudy:D | tail -n 160; exit 1; }
+            adb logcat -d -s SafeArea:I | tail -n 5
             adb logcat -d -s FrameAudit:I | tail -n 8

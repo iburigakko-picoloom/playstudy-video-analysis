@@ -385,14 +385,14 @@ body.player-active .focus-player{
 .focus-hud button,.focus-hud input,.focus-hud select{pointer-events:auto}
 .focus-top-controls{
  position:absolute;
- top:0;
- right:0;
- left:0;
+ top:env(safe-area-inset-top,0px);
+ right:env(safe-area-inset-right,0px);
+ left:env(safe-area-inset-left,0px);
  z-index:2;
  display:flex;
  align-items:center;
  gap:4px;
- padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left))
+ padding:8px
 }
 .focus-top-controls>button{
  flex:0 0 auto;
@@ -446,11 +446,11 @@ body.player-active .focus-player{
 #focus-play[aria-label="一時停止"]::before{width:17px;height:20px;clip-path:none;transform:none;background:linear-gradient(to right,currentColor 35%,transparent 35% 65%,currentColor 65%)}
 .focus-bottom-controls{
  position:absolute;
- right:0;
- bottom:0;
- left:0;
+ right:env(safe-area-inset-right,0px);
+ bottom:env(safe-area-inset-bottom,0px);
+ left:env(safe-area-inset-left,0px);
  z-index:2;
- padding:8px max(12px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-left))
+ padding:8px 12px 10px
 }
 .focus-progress-row{display:grid;grid-template-columns:48px minmax(0,1fr) 48px;align-items:center;gap:8px}
 .focus-progress-row span{color:#fff;font-variant-numeric:tabular-nums;font-size:12px;font-weight:600}
@@ -461,7 +461,7 @@ body.player-active .focus-player{
 .focus-memo-marker{position:absolute;top:0;left:var(--memo-position);display:block;width:10px;height:10px;border:2px solid #fff;border-radius:50%;background:#2f6df6;box-shadow:0 1px 4px rgba(0,0,0,.45);pointer-events:none;transform:translate(-50%,-50%)}
 .focus-seek-hit{position:absolute;inset:0;z-index:4;cursor:ew-resize;pointer-events:auto;touch-action:none}
 .focus-action-row{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:2px}
-.focus-frame-controls{position:absolute;right:max(clamp(44px,9vw,78px),calc(env(safe-area-inset-right) + 24px));bottom:max(10px,env(safe-area-inset-bottom));left:max(clamp(44px,9vw,78px),calc(env(safe-area-inset-left) + 24px));z-index:4;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+.focus-frame-controls{position:absolute;right:clamp(24px,9%,78px);bottom:10px;left:clamp(24px,9%,78px);z-index:4;display:flex;align-items:center;justify-content:space-between;pointer-events:none}
 .focus-frame-controls .focus-frame-button{min-width:92px;height:44px;padding:0 15px;border:0;border-radius:9px;background:rgba(0,0,0,.5);color:#fff;font-size:13px;font-weight:750;pointer-events:auto;touch-action:manipulation;user-select:none;-webkit-user-select:none;transition:background .12s,color .12s,transform .12s}
 .focus-stage.is-frame-mode .focus-frame-button{background:rgba(255,255,255,.3)}
 .focus-frame-controls .focus-frame-button.is-repeating{background:#fff;color:#111;transform:scale(1.04)}
@@ -496,12 +496,12 @@ body.player-active .focus-player{
 .focus-sheet-backdrop.is-open{opacity:1;pointer-events:auto}
 .focus-comment-sheet.analysis-panel{
  position:fixed!important;
- right:0!important;
- bottom:0!important;
+ right:env(safe-area-inset-right,0px)!important;
+ bottom:env(safe-area-inset-bottom,0px)!important;
  z-index:80!important;
  display:flex!important;
  width:min(390px,92vw)!important;
- height:100dvh!important;
+ height:calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px))!important;
  min-height:0!important;
  max-height:none!important;
  flex-direction:column!important;
@@ -524,7 +524,7 @@ body.player-active .focus-player{
  align-items:center;
  justify-content:space-between;
  min-height:58px;
- padding:max(7px,env(safe-area-inset-top)) 14px 7px;
+ padding:7px 14px;
  border-bottom:1px solid var(--line)
 }
 .focus-comment-sheet>header h2{margin:0;font-size:20px;letter-spacing:-.02em}
@@ -599,12 +599,12 @@ html[data-app-boot="error"] .boot-retry{visibility:visible}
 @keyframes show-boot-retry{to{visibility:visible}}
 
 @media(orientation:portrait){
- .focus-bottom-controls{padding-bottom:max(22px,calc(env(safe-area-inset-bottom) + 8px))}
- .focus-frame-controls{bottom:max(22px,calc(env(safe-area-inset-bottom) + 8px))}
+ .focus-bottom-controls{padding-bottom:12px}
+ .focus-frame-controls{position:static;margin:0 12px}
  .focus-comment-sheet.analysis-panel{
-  left:0!important;
-  width:100vw!important;
-  height:min(64dvh,560px)!important;
+  left:env(safe-area-inset-left,0px)!important;
+  width:auto!important;
+  height:min(64dvh,560px,calc(100dvh - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px)))!important;
   border-left:0!important;
   border-top:1px solid var(--line)!important;
   border-radius:14px 14px 0 0!important;
@@ -619,15 +619,15 @@ html[data-app-boot="error"] .boot-retry{visibility:visible}
  .focus-top-controls>div{max-width:45vw}
 }
 @media(orientation:landscape) and (max-height:520px){
- .focus-top-controls{padding-top:max(4px,env(safe-area-inset-top));padding-bottom:4px}
+ .focus-top-controls{padding-top:6px;padding-bottom:4px}
  .focus-top-controls>button{height:40px;min-width:40px}
  .focus-center-controls>button{width:46px;height:46px}
  .focus-center-controls .focus-play{width:56px;height:56px}
- .focus-bottom-controls{padding-top:2px;padding-bottom:max(5px,env(safe-area-inset-bottom))}
+ .focus-bottom-controls{padding-top:2px;padding-bottom:10px}
  .focus-action-row button{height:44px;min-width:44px}
  .focus-progress-row input{height:32px}
  .focus-comment-sheet.analysis-panel{width:min(370px,88vw)!important}
- .focus-comment-sheet>header{min-height:50px;padding-top:max(3px,env(safe-area-inset-top));padding-bottom:3px}
+ .focus-comment-sheet>header{min-height:50px;padding-top:4px;padding-bottom:3px}
  .focus-comment-compose{padding:8px 13px}
  .focus-comment-compose textarea{min-height:58px}
  .focus-comment-actions button{min-height:44px}

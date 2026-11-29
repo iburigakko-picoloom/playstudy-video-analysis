@@ -23,6 +23,9 @@ import android.webkit.WebResourceError;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.webkit.WebSettings;
+import android.view.WindowInsets;
+import android.view.WindowManager;
+import android.widget.FrameLayout;
 import android.util.Log;
 
 import androidx.webkit.WebViewAssetLoader;
@@ -203,8 +206,39 @@ public final class MainActivity extends Activity {
                 return true;
             }
         });
-        setContentView(webView);
+        attachSafeWebView();
         webView.loadUrl(ORIGIN + "/playstudy/index.html");
+    }
+
+    private void attachSafeWebView() {
+        if (android.os.Build.VERSION.SDK_INT < 30) {
+            // These versions already fit the content view inside the system bars.
+            if (android.os.Build.VERSION.SDK_INT >= 28) {
+                WindowManager.LayoutParams params = getWindow().getAttributes();
+                params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_NEVER;
+                getWindow().setAttributes(params);
+            }
+            setContentView(webView);
+            return;
+        }
+        getWindow().setDecorFitsSystemWindows(false);
+        WindowManager.LayoutParams params = getWindow().getAttributes();
+        params.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
+        getWindow().setAttributes(params);
+        FrameLayout viewport = new FrameLayout(this);
+        viewport.setBackgroundColor(Color.BLACK);
+        viewport.addView(webView, new FrameLayout.LayoutParams(-1, -1));
+        viewport.setOnApplyWindowInsetsListener((view, insets) -> {
+            android.graphics.Insets edges = insets.getInsetsIgnoringVisibility(
+                    WindowInsets.Type.systemBars() | WindowInsets.Type.displayCutout());
+            android.graphics.Insets keyboard = insets.getInsets(WindowInsets.Type.ime());
+            int bottom = Math.max(edges.bottom, keyboard.bottom);
+            view.setPadding(edges.left, edges.top, edges.right, bottom);
+            // The WebView has been resized. Pass only the remaining insets to its CSS viewport.
+            return insets.inset(edges.left, edges.top, edges.right, bottom);
+        });
+        setContentView(viewport);
+        viewport.requestApplyInsets();
     }
 
     @Override public void onConfigurationChanged(Configuration configuration) {

@@ -8,6 +8,7 @@
         android:allowBackup="true"
         android:icon="@drawable/playstudy_icon">
         <activity android:name=".MainActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="true"
             android:configChanges="orientation|screenSize|keyboardHidden"
             android:screenOrientation="unspecified">

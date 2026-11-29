@@ -28,6 +28,57 @@ public final class VideoSmokeTest {
     @Rule public ActivityScenarioRule<MainActivity> activityRule =
             new ActivityScenarioRule<>(MainActivity.class);
 
+    @Test public void systemBarsAndCutoutStayOutsideWebViewportAfterRotation() throws Exception {
+        org.junit.Assume.assumeTrue(android.os.Build.VERSION.SDK_INT >= 30);
+        try { MainActivity.class.getDeclaredMethod("attachSafeWebView"); }
+        catch (NoSuchMethodException oldBaseline) { org.junit.Assume.assumeNoException(oldBaseline); }
+        AtomicReference<WebView> web = new AtomicReference<>();
+        activityRule.getScenario().onActivity(activity -> {
+            try {
+                Field field = MainActivity.class.getDeclaredField("webView");
+                field.setAccessible(true);
+                web.set((WebView) field.get(activity));
+            } catch (Exception error) { throw new AssertionError(error); }
+        });
+        assertTrue(waitFor(web.get(), "typeof window.playStudyNativeFilesSelected==='function'", "true", 20000));
+        int[] orientations = {android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT,
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE,
+                android.content.pm.ActivityInfo.SCREEN_ORIENTATION_REVERSE_LANDSCAPE};
+        int previousRotation = -1;
+        for (int orientation : orientations) {
+            activityRule.getScenario().onActivity(activity -> activity.setRequestedOrientation(orientation));
+            int[] rotation = {-1};
+            String[] bounds = {""};
+            long deadline = System.currentTimeMillis() + 12000;
+            while (System.currentTimeMillis() < deadline) {
+                final int previous = previousRotation;
+                activityRule.getScenario().onActivity(activity -> {
+                    android.view.View root = activity.getWindow().getDecorView();
+                    android.view.WindowInsets insets = root.getRootWindowInsets();
+                    if (insets == null || web.get().getWidth()==0) return;
+                    android.graphics.Insets safe = insets.getInsetsIgnoringVisibility(
+                            android.view.WindowInsets.Type.systemBars() | android.view.WindowInsets.Type.displayCutout());
+                    android.graphics.Insets nav = insets.getInsets(android.view.WindowInsets.Type.navigationBars());
+                    int[] at = new int[2];
+                    web.get().getLocationInWindow(at);
+                    int current = root.getDisplay().getRotation();
+                    bounds[0] = "rotation="+current+" safe="+safe+" nav="+nav+" cutout="+insets.getDisplayCutout()+
+                            " WebView="+at[0]+","+at[1]+","+web.get().getWidth()+"x"+web.get().getHeight();
+                    boolean portrait = root.getHeight()>root.getWidth();
+                    if (current!=previous && portrait==(orientation==orientations[0]) &&
+                            at[0]>=safe.left && at[1]>=safe.top &&
+                            at[0]+web.get().getWidth()<=root.getWidth()-safe.right &&
+                            at[1]+web.get().getHeight()<=root.getHeight()-safe.bottom) rotation[0]=current;
+                });
+                if (rotation[0]>=0) break;
+                Thread.sleep(100);
+            }
+            assertTrue(bounds[0], rotation[0]>=0);
+            android.util.Log.i("SafeArea",bounds[0]);
+            previousRotation=rotation[0];
+        }
+    }
+
     @Test public void selectedVideoReachesPlayerMetadata() throws Exception {
         AtomicReference<WebView> web = new AtomicReference<>();
         activityRule.getScenario().onActivity(activity -> {
